@@ -1,0 +1,20 @@
+{
+  "name": "@tradeglot/extension-api",
+  "version": "0.1.0",
+  "description": "Types and manifest checks for Glot Studio extensions (Extension API 1.0 draft)",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --reporter=dot"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "smol-toml": "^1.4.0"
+  }
+}

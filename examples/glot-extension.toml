@@ -1,0 +1,18 @@
+[extension]
+id = "lananh.session-shading"
+name = "Session shading"
+version = "1.2.0"
+publisher = "lananh"
+description = "Shades the Asian, London and New York sessions on the chart."
+license = "MIT"
+api = "^1.0"
+engine_protocol = "^1.0"
+main = "dist/index.js"
+
+[permissions]
+chart.overlay = true
+data.read = ["candles"]
+
+[[contributes.chartOverlays]]
+id = "sessions"
+title = "Trading sessions"

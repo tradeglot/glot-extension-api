@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tradeglot.com/extension-api/1.0/manifest.schema.json",
+  "title": "Glot extension manifest 1.0",
+  "description": "Draft 0.1. The parsed form of glot-extension.toml. Spec: spec/extension-api-1.0.md.",
+  "type": "object",
+  "required": ["extension", "contributes"],
+  "properties": {
+    "extension": {
+      "type": "object",
+      "required": ["id", "name", "version", "publisher", "description", "license", "api"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,38}\\.[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$" },
+        "publisher": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,38}$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "license": { "type": "string", "description": "SPDX identifier" },
+        "api": { "type": "string", "pattern": "^\\^1\\.[0-9]+$" },
+        "engine_protocol": { "type": "string", "pattern": "^\\^1\\.[0-9]+$" },
+        "main": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.js$" },
+        "homepage": { "type": "string", "pattern": "^https://" }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "chart": {
+          "type": "object",
+          "properties": { "overlay": { "type": "boolean" } },
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": { "enum": ["candles", "series", "report"] },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "editor": {
+          "type": "object",
+          "properties": { "read": { "type": "boolean" }, "propose": { "type": "boolean" } },
+          "additionalProperties": false
+        },
+        "network": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?!-)[a-z0-9-]{1,63}(\\.[a-z0-9-]{1,63})+$" },
+          "uniqueItems": true,
+          "maxItems": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "contributes": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "location"],
+            "properties": {
+              "id": { "$ref": "#/$defs/LocalId" },
+              "title": { "$ref": "#/$defs/Title" },
+              "location": { "enum": ["side", "bottom"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "$ref": "#/$defs/LocalId" },
+              "title": { "$ref": "#/$defs/Title" },
+              "keybinding": { "type": "string", "pattern": "^((ctrl|cmd|alt|shift)\\+)*[a-z0-9]$" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "chartOverlays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "$ref": "#/$defs/LocalId" },
+              "title": { "$ref": "#/$defs/Title" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "reportSections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "$ref": "#/$defs/LocalId" },
+              "title": { "$ref": "#/$defs/Title" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "kind", "path"],
+            "properties": {
+              "id": { "$ref": "#/$defs/LocalId" },
+              "title": { "$ref": "#/$defs/Title" },
+              "kind": { "enum": ["dark", "light"] },
+              "path": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.json$" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "LocalId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "Title": { "type": "string", "minLength": 1, "maxLength": 60 }
+  }
+}
