@@ -76,7 +76,7 @@ The install screen shows every permission before consent, and an update that add
 
 ### 4.1 Life of an extension
 
-`main` exports `activate(ctx)`, and optionally `deactivate()`, as its default export or as named exports; `defineExtension` in the types package gives the right shape. The host calls `activate` when the Studio opens or the user turns the extension on, and `deactivate` when the user turns it off or removes it. `deactivate` is not called when the page closes.
+`main` exports `activate(ctx)`, and optionally `deactivate()`, as its default export or as named exports; `defineExtension` in the types package gives the right shape. The host calls `activate` when the Studio opens or the user turns the extension on, and `deactivate` when the user turns it off or removes it. It runs in the background frame only, and is not called when the page closes.
 
 Each extension runs in its own iframe with an opaque origin: no access to the host's DOM, storage or cookies. A content security policy allows requests only to the hosts in `network`, inline styles, and images from `data:` and `blob:`. The frame cannot leave its page, open windows or submit forms. Scripts cannot be loaded from elsewhere.
 
@@ -86,7 +86,7 @@ A panel has its own visible frame. The host runs the extension **again** in that
 
 - Module variables are not shared between the background frame and a panel's frame. Commands, overlays and report sections registered from a panel's frame are ignored.
 - The frame is loaded again each time the panel is shown, so `render` reads fresh data and starts from an empty container.
-- Style with the host's colors, given as CSS variables: `--tg-bg`, `--tg-surface`, `--tg-surface2`, `--tg-border`, `--tg-text`, `--tg-muted`, `--tg-accent`, `--tg-up` and `--tg-down`.
+- Style with the host's colors, given as CSS variables that follow the user's theme: `--tg-bg`, `--tg-surface`, `--tg-surface2`, `--tg-border`, `--tg-text`, `--tg-muted`, `--tg-accent`, `--tg-up` and `--tg-down`.
 
 ### 4.3 Limits
 

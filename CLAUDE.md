@@ -11,6 +11,8 @@ Public Glot Extension API 1.0: spec, JSON Schemas for manifests and themes, exam
 | Test one case               | `pnpm --filter @tradeglotnpm/extension-api test -t "wildcard"`                                            |
 | Build and check `dist/`     | `pnpm --filter @tradeglotnpm/extension-api build && pnpm --filter @tradeglotnpm/extension-api check-dist` |
 
+The samples and Glot Studio carry a built copy in `vendor/extension-api/` until the package is on npm: after a change here run `node scripts/export-package.mjs ../glot-studio/vendor/extension-api` (and the same for `glot-extension-samples`).
+
 ## Module map
 
 | Path                     | Responsibility                                     | May depend on                           |
