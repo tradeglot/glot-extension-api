@@ -18,7 +18,7 @@ typecheck:
 test-changed:
     @changed=$(git diff --name-only {{BASE}}...HEAD; git diff --name-only); \
     pkgs=$(echo "$changed" | sed -n 's#^packages/\([^/]*\)/.*#\1#p' | sort -u); \
-    for p in $pkgs; do echo "test $p"; pnpm -s --filter "@tradeglot/$p" test 2>&1 | tail -n 30; done; \
+    for p in $pkgs; do echo "test $p"; pnpm -s --filter "@tradeglotnpm/$p" test 2>&1 | tail -n 30; done; \
     if [ -z "$pkgs" ]; then echo "no package changed"; fi
 
 hygiene:

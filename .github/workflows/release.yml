@@ -1,0 +1,50 @@
+# Publishes @tradeglotnpm/extension-api when a version tag (v1.0.0, v1.1.0-beta.1, ...) is pushed, or
+# when run by hand on main (Actions > release > Run workflow): then the tag is v<package version>
+# and the GitHub release creates it. Needs the NPM_TOKEN repository secret.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write # GitHub release
+  id-token: write # npm provenance
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Release tag from the package version
+        run: |
+          tag="v$(node -p "require('./packages/extension-api/package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_REF_NAME" = main || { echo "run it on main, not $GITHUB_REF_NAME"; exit 1; }
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" && { echo "$tag already exists"; exit 1; }
+          else
+            test "$tag" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != $tag"; exit 1; }
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - name: Publish to npm (prepack builds and checks dist/)
+        working-directory: packages/extension-api
+        run: |
+          tag=latest
+          case "$TAG" in *-*) tag=next ;; esac
+          npm publish --provenance --access public --tag "$tag"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" $prerelease --target "$GITHUB_SHA" --title "Glot Extension API $TAG" \
+            --notes "See [CHANGELOG.md](https://github.com/tradeglot/glot-extension-api/blob/main/CHANGELOG.md)."

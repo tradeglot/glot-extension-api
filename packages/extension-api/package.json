@@ -1,20 +1,75 @@
 {
-  "name": "@tradeglot/extension-api",
-  "version": "0.1.0",
-  "description": "Types and manifest checks for Glot Studio extensions (Extension API 1.0 draft)",
+  "name": "@tradeglotnpm/extension-api",
+  "version": "1.0.0",
+  "description": "Types, manifest and package checks, and a test host for Glot Studio extensions (Glot Extension API 1.0)",
   "license": "Apache-2.0",
-  "private": true,
+  "author": "TradeGlot",
+  "homepage": "https://github.com/tradeglot/glot-extension-api#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tradeglot/glot-extension-api.git",
+    "directory": "packages/extension-api"
+  },
+  "bugs": "https://github.com/tradeglot/glot-extension-api/issues",
+  "keywords": [
+    "glot",
+    "glot-studio",
+    "extension",
+    "plugin",
+    "trading",
+    "tradeglot"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./manifest": "./src/manifest.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "default": "./dist/manifest.js"
+    },
+    "./package": {
+      "types": "./dist/package.d.ts",
+      "default": "./dist/package.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "glot-extension": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "check-dist": "node scripts/check-dist.mjs",
+    "prepack": "node scripts/build.mjs && node scripts/check-dist.mjs && cp ../../LICENSE ../../NOTICE .",
     "typecheck": "tsc -p .",
     "test": "vitest run --reporter=dot"
   },
   "dependencies": {
     "ajv": "^8.20.0",
+    "es-module-lexer": "^1.7.0",
     "smol-toml": "^1.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
   }
 }

@@ -1,5 +1,5 @@
 // What an extension's `activate(ctx)` receives (spec §1, §3, §4). Every member is gated by the
-// manifest permissions; a call outside them rejects with a PermissionDenied error.
+// manifest permissions; a call outside them rejects with an error named "PermissionDenied".
 // There is no trading, account, signing or deploy API, by design (spec §3).
 
 export interface Disposable {
@@ -17,15 +17,17 @@ export interface Bar {
   volume?: number;
 }
 
-/** A command handler; `args` come from the palette or another extension's call. */
+/** A command handler. `args` is reserved for later versions and is null in 1.0. */
 export type CommandHandler = (args?: unknown) => void | Promise<void>;
 
-/** Renders a panel into a container inside the extension's sandbox. */
+/** Renders a panel into a container inside the extension's sandbox. The Studio runs the
+ * extension again in the panel's own frame and renders each time the panel is shown (spec §4.2). */
 export interface PanelProvider {
-  render(container: HTMLElement): void | Disposable;
+  render(container: HTMLElement): void | Promise<void>;
 }
 
-/** What an overlay may draw on (a subset of CanvasRenderingContext2D). */
+/** What an overlay may draw on: a subset of CanvasRenderingContext2D. Drawing is recorded and
+ * replayed on the chart, so properties can be set but not read back. */
 export type OverlaySurface = Pick<
   CanvasRenderingContext2D,
   | "beginPath"
@@ -47,7 +49,8 @@ export type OverlaySurface = Pick<
 
 export interface OverlayFrame {
   surface: OverlaySurface;
-  /** Bars currently visible, oldest first, and the index of the first one in the series. */
+  /** Bars currently visible, oldest first; empty without `data.read` "candles". `firstIndex` is
+   * the index of the first visible bar in the series. */
   bars: Bar[];
   firstIndex: number;
   /** Chart scales: bar index to x pixel, price to y pixel. */
@@ -59,6 +62,7 @@ export interface OverlayFrame {
 }
 
 export interface ChartOverlay {
+  /** Synchronous. Called when the view, the bars or the theme change. */
   draw(frame: OverlayFrame): void;
 }
 
@@ -69,7 +73,8 @@ export type ReportBlock =
   | { kind: "table"; columns: string[]; rows: string[][] };
 
 export interface ReportSection {
-  /** `report` is a glot-report 1.0 document (see the glot-report-schema repository). */
+  /** `report` is a glot-report 1.x document (see the glot-report-schema repository), or null
+   * without `data.read` "report". */
   render(report: unknown): ReportBlock[] | Promise<ReportBlock[]>;
 }
 
@@ -91,18 +96,22 @@ export interface ExtensionContext {
   readonly chart: { registerOverlay(id: string, overlay: ChartOverlay): Disposable };
   readonly report: { registerSection(id: string, section: ReportSection): Disposable };
   readonly data: {
-    /** Needs `data.read` with "candles". Bars of the chart's current symbol and timeframe. */
+    /** Needs `data.read` with "candles". Bars of the chart's current symbol and timeframe, oldest
+     * first; `from` and `to` are inclusive open times in Unix ms. */
     candles(range?: { from?: number; to?: number }): Promise<Bar[]>;
-    /** Needs `data.read` with "series". Plotted values of the running script, by plot title. */
+    /** Needs `data.read` with "series". Plotted values of the running script, by plot title; each
+     * list has one value per bar of `candles()`, null where the script plotted nothing. */
     series(): Promise<Record<string, (number | null)[]>>;
   };
   readonly editor: {
     /** Needs `editor.read`. */
     activeText(): Promise<{ path: string; text: string } | null>;
-    /** Needs `editor.propose`. The user sees a diff and accepts or rejects it. */
+    /** Needs `editor.propose`. The user sees a diff and accepts or rejects it. Rejects with an
+     * error when `old` does not occur exactly once. */
     proposeEdit(edit: ProposedEdit): Promise<"accepted" | "rejected">;
   };
-  /** Needs `network`; only the listed hosts, HTTPS only. */
+  /** Needs `network`; only the listed hosts, HTTPS only. Requests carry `Origin: null`, so the
+   * host must allow any origin (CORS). */
   fetch(url: string, init?: RequestInit): Promise<Response>;
 }
 
