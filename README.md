@@ -51,7 +51,7 @@ export default defineExtension({
 3. In Glot Studio, open Extensions, choose **Load from a folder** and pick your folder.
 4. To publish, open a pull request that adds your folder to [`extensions/`](https://github.com/tradeglot/glot-studio/tree/main/extensions) in Glot Studio.
 
-The package is not on npm yet; the samples repository carries a copy until it is.
+Install the package from npm: `npm install --save-dev @tradeglotnpm/extension-api` ([npm page](https://www.npmjs.com/package/@tradeglotnpm/extension-api)).
 
 ## What is in this repository
 

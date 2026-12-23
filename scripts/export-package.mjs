@@ -1,5 +1,5 @@
 // Builds @tradeglotnpm/extension-api and copies what npm would get into another repository, for
-// use before a release is on npm. Usage: node scripts/export-package.mjs ../other/vendor/extension-api
+// use without npm (Glot Studio). Usage: node scripts/export-package.mjs ../other/vendor/extension-api
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
