@@ -1,6 +1,6 @@
 # Contributing to Glot Extension API
 
-This project is in development. Every interface may still change before 1.0.
+The API is at 1.0: later 1.x versions only add to it.
 
 ## Ways to help
 

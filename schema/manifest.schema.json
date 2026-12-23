@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tradeglot.com/extension-api/1.0/manifest.schema.json",
   "title": "Glot extension manifest 1.0",
-  "description": "Draft 0.1. The parsed form of glot-extension.toml. Spec: spec/extension-api-1.0.md.",
+  "description": "The parsed form of glot-extension.toml. Spec: spec/extension-api-1.0.md.",
   "type": "object",
   "required": ["extension", "contributes"],
   "properties": {
@@ -21,7 +21,10 @@
         "license": { "type": "string", "description": "SPDX identifier" },
         "api": { "type": "string", "pattern": "^\\^1\\.[0-9]+$" },
         "engine_protocol": { "type": "string", "pattern": "^\\^1\\.[0-9]+$" },
-        "main": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.js$" },
+        "main": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._/-]+\\.js$"
+        },
         "homepage": { "type": "string", "pattern": "^https://" }
       },
       "additionalProperties": false
@@ -52,7 +55,10 @@
         },
         "network": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^(?!-)[a-z0-9-]{1,63}(\\.[a-z0-9-]{1,63})+$" },
+          "items": {
+            "type": "string",
+            "pattern": "^(?!-)[a-z0-9-]{1,63}(\\.[a-z0-9-]{1,63})*\\.[a-z][a-z0-9-]{1,62}$"
+          },
           "uniqueItems": true,
           "maxItems": 10
         }
@@ -84,7 +90,10 @@
             "properties": {
               "id": { "$ref": "#/$defs/LocalId" },
               "title": { "$ref": "#/$defs/Title" },
-              "keybinding": { "type": "string", "pattern": "^((ctrl|cmd|alt|shift)\\+)*[a-z0-9]$" }
+              "keybinding": {
+                "type": "string",
+                "pattern": "^(?=.*(ctrl|cmd|alt)\\+)((ctrl|cmd|alt|shift)\\+)+[a-z0-9]$"
+              }
             },
             "additionalProperties": false
           }
@@ -122,7 +131,10 @@
               "id": { "$ref": "#/$defs/LocalId" },
               "title": { "$ref": "#/$defs/Title" },
               "kind": { "enum": ["dark", "light"] },
-              "path": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.json$" }
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._/-]+\\.json$"
+              }
             },
             "additionalProperties": false
           }

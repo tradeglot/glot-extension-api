@@ -5,7 +5,7 @@
 
 **Manifest, permissions and TypeScript types for Glot Studio extensions. Safe by design: no extension can trade.**
 
-[![Status](https://img.shields.io/badge/status-draft%200.1-lightgrey)](#status)
+[![Status](https://img.shields.io/badge/version-1.0-0b1f3a)](#status)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Part of TradeGlot](https://img.shields.io/badge/part%20of-TradeGlot-0b1f3a)](https://github.com/tradeglot)
 
@@ -14,37 +14,30 @@
 </div>
 <!-- /tradeglot:header -->
 
-The public API for Glot Studio extensions: the manifest format, the permissions, and the TypeScript types an extension is written against. Samples live in the `glot-extension-samples` repository.
+The public API for Glot Studio extensions: the manifest format, the permissions, and the TypeScript types an extension is written against. Complete extensions to copy are in [glot-extension-samples](https://github.com/tradeglot/glot-extension-samples).
 
 <a id="status"></a>
 
-> **Status: draft 0.1, in development.** Glot Studio extensions are not available yet. Names and shapes may change until 1.0 is frozen.
+> **Version 1.0, stable.** Names, types and rules are fixed; 1.x only adds ([compatibility](spec/extension-api-1.0.md#7-compatibility)). Extensions run today in [Glot Studio](https://studio-preview.tradeglot.com/), which is in beta: open the Extensions tab in the side bar. Changes: [CHANGELOG.md](CHANGELOG.md).
 
-## Five extension points in 1.0
+## Five extension points
 
-| Point           | Example                                               |
-| --------------- | ----------------------------------------------------- |
-| Panels          | A correlation matrix or a notes panel in the side bar |
-| Commands        | "Insert a risk block template" in the command palette |
-| Chart overlays  | Session shading, custom levels                        |
-| Report sections | A custom metric computed from the backtest report     |
-| Themes          | Editor and interface colors (data only, no code)      |
+| Point           | Example                                                 |
+| --------------- | ------------------------------------------------------- |
+| Panels          | Bar statistics or reference rates beside the chart      |
+| Commands        | "Insert a risk block" from the command palette or a key |
+| Chart overlays  | Session shading, custom levels                          |
+| Report sections | A custom metric computed from the backtest report       |
+| Themes          | Interface colors (data only, no code)                   |
 
 ## Safe by design
 
 Extensions run in a sandbox and see only what their manifest permits: chart drawing, reading candles, plotted series or the report, reading the active file, proposing an edit (the user accepts or rejects a diff), and calling listed HTTPS hosts. **No permission exists to place, change or cancel orders, read broker accounts or credentials, sign packages or deploy a strategy**, so no extension can ask for one.
 
-## What is in this repository
-
-| Path                                                           | Content                                                                                                              |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`spec/extension-api-1.0.md`](spec/extension-api-1.0.md)       | The specification: points, manifest, permissions, sandbox, registry                                                  |
-| [`schema/manifest.schema.json`](schema/manifest.schema.json)   | JSON Schema for the parsed `glot-extension.toml`                                                                     |
-| [`examples/glot-extension.toml`](examples/glot-extension.toml) | A manifest for a chart overlay                                                                                       |
-| [`packages/extension-api`](packages/extension-api)             | `@tradeglot/extension-api`: types, `defineExtension`, and `checkManifest` (from `@tradeglot/extension-api/manifest`) |
+## Write one
 
 ```ts
-import { defineExtension } from "@tradeglot/extension-api";
+import { defineExtension } from "@tradeglotnpm/extension-api";
 
 export default defineExtension({
   activate(ctx) {
@@ -53,7 +46,22 @@ export default defineExtension({
 });
 ```
 
-The package is not on npm yet; use it from this repository until the first release.
+1. Copy the closest [sample](https://github.com/tradeglot/glot-extension-samples) and edit its `glot-extension.toml`.
+2. Bundle the code into the one file `main` names, and check the folder with `glot-extension check .`.
+3. In Glot Studio, open Extensions, choose **Load from a folder** and pick your folder.
+4. To publish, open a pull request that adds your folder to [`extensions/`](https://github.com/tradeglot/glot-studio/tree/main/extensions) in Glot Studio.
+
+The package is not on npm yet; the samples repository carries a copy until it is.
+
+## What is in this repository
+
+| Path                                                           | Content                                                                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [`spec/extension-api-1.0.md`](spec/extension-api-1.0.md)       | The specification: points, manifest, permissions, sandbox, limits, themes, registry                              |
+| [`schema/`](schema)                                            | JSON Schemas for the parsed `glot-extension.toml` and for theme files                                            |
+| [`examples/glot-extension.toml`](examples/glot-extension.toml) | A manifest for a chart overlay                                                                                   |
+| [`packages/extension-api`](packages/extension-api)             | `@tradeglotnpm/extension-api`: types, manifest and package checks, a test host, and the `glot-extension` command |
+| [`CHANGELOG.md`](CHANGELOG.md)                                 | Changes by version                                                                                               |
 
 ## Develop
 
@@ -68,7 +76,7 @@ License: Apache 2.0. Contributions need a signed [CLA](CLA.md); see [CONTRIBUTIN
 
 ## Part of the Glot language project
 
-Glot is the trading language of [TradeGlot](https://tradeglot.com), the platform that connects traders' accounts, code and AI tools in one place. Glot brings Pine Script and MQL ideas into one deterministic, AI-friendly language; try it in [Glot Studio (Beta)](https://studio-preview.tradeglot.com/). Everything here is in development and may change before 1.0.
+Glot is the trading language of [TradeGlot](https://tradeglot.com), the platform that connects traders' accounts, code and AI tools in one place. Glot brings Pine Script and MQL ideas into one deterministic, AI-friendly language; try it in [Glot Studio (Beta)](https://studio-preview.tradeglot.com/). Glot Studio is in beta; each repository states its own version and status.
 
 <details>
 <summary>All open repositories</summary>

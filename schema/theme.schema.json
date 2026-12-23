@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tradeglot.com/extension-api/1.0/theme.schema.json",
+  "title": "Glot extension theme 1.0",
+  "description": "A theme file named in contributes.themes. Spec: spec/extension-api-1.0.md §5.",
+  "type": "object",
+  "minProperties": 1,
+  "properties": {
+    "bg": { "$ref": "#/$defs/Color", "description": "Page and editor background" },
+    "surface": { "$ref": "#/$defs/Color", "description": "Panels and cards" },
+    "surface2": { "$ref": "#/$defs/Color", "description": "Raised or selected surfaces" },
+    "border": { "$ref": "#/$defs/Color", "description": "Lines between surfaces" },
+    "text": { "$ref": "#/$defs/Color", "description": "Main text" },
+    "muted": { "$ref": "#/$defs/Color", "description": "Secondary text" },
+    "accent": { "$ref": "#/$defs/Color", "description": "Highlights and focus" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
+}
